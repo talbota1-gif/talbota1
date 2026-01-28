@@ -1,0 +1,612 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atelier REP - Texte Intégral</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        /* CSS Standard - Variables de design */
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #f97316;
+            --success: #22c55e;
+            --success-bg: #dcfce7;
+            --error-bg: #fee2e2;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+
+        header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+
+        @media (min-width: 768px) {
+            header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: flex-end;
+            }
+        }
+
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+
+        .text-blue { color: var(--primary); }
+
+
+        .subtitle {
+            color: var(--text-muted);
+            font-style: italic;
+            margin: 0.25rem 0 0 0;
+        }
+
+
+        .score-board {
+            background: var(--bg-card);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+
+        @media (min-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+
+        /* Zone Texte */
+        .text-panel {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            height: 80vh;
+            overflow-y: auto;
+            position: sticky;
+            top: 1.5rem;
+            text-align: justify;
+        }
+
+
+        .text-panel h2 {
+            text-align: center;
+            text-decoration: underline;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+
+        .text-panel p {
+            margin-bottom: 1rem;
+        }
+
+
+        /* Marques interactives invisibles */
+        mark {
+            background-color: transparent;
+            color: inherit;
+            transition: all 0.3s;
+            cursor: pointer;
+            border-bottom: none;
+        }
+
+
+        mark.correct {
+            background-color: var(--success-bg);
+            color: #166534;
+            border-bottom: 2px solid var(--success);
+        }
+
+
+        mark.active-search {
+            border-bottom: none;
+        }
+
+
+        mark.active-search:hover {
+            background-color: transparent;
+            cursor: text;
+        }
+
+
+        /* Zone Travail */
+        .workspace-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+
+        .q-nav-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+        }
+
+
+        .q-nav {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 2px solid var(--border-color);
+            background: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+
+        .q-nav:hover { background-color: #f0f7ff; }
+        .q-nav.active {
+            border-color: var(--primary);
+            background-color: #eff6ff;
+            color: var(--primary-hover);
+        }
+
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+
+        .card-header {
+            background: #1e293b;
+            color: white;
+            padding: 1.25rem;
+        }
+
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+
+        .step-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+
+        .badge {
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: white;
+        }
+
+
+        .badge-blue { background: var(--primary); }
+        .badge-orange { background: var(--secondary); }
+
+
+        .step-title {
+            font-size: 0.75rem;
+            font-weight: 900;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin: 0;
+        }
+
+
+        .hint-box {
+            padding: 1rem;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 0.25rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+
+        /* Drag & Drop Styles */
+        .drop-zone {
+            min-height: 160px;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            transition: all 0.2s;
+        }
+
+
+        .drop-zone.over {
+            border-color: var(--primary);
+            background-color: #eff6ff;
+        }
+
+
+        .blocks-pool {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: #ffffff;
+            border: 1px solid #f1f5f9;
+            border-radius: 0.5rem;
+            box-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
+        }
+
+
+        .draggable-block {
+            padding: 1rem;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            font-size: 0.875rem;
+            cursor: grab;
+            border-left: 4px solid #cbd5e1;
+            transition: all 0.2s;
+        }
+
+
+        .draggable-block:hover { background-color: #f8fafc; }
+        .draggable-block:active { cursor: grabbing; }
+
+
+        .btn-validate {
+            display: block;
+            margin: 1.5rem auto 0;
+            padding: 0.75rem 2rem;
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.4);
+            transition: all 0.2s;
+        }
+
+
+        .btn-validate:hover { background: var(--primary-hover); }
+        .btn-validate:active { transform: scale(0.95); }
+
+
+        .success-msg {
+            padding: 1.5rem;
+            background: #f0fdf4;
+            color: #166534;
+            border-radius: 0.75rem;
+            border: 2px solid #bbf7d0;
+            font-weight: bold;
+            text-align: center;
+        }
+
+
+        .hidden { display: none; }
+        .opacity-40 { opacity: 0.4; }
+    </style>
+</head>
+<body>
+
+
+    <div class="container">
+        <header>
+            <div>
+                <h1>Atelier de Construction <span class="text-blue">REP</span></h1>
+                <p class="subtitle">Trouve la preuve dans le texte, puis assemble les éléments de ta réponse dans le bon ordre.</p>
+            </div>
+            <div class="score-board">
+                Défis réussis : <span id="score" style="font-bold; color: var(--primary);">0</span> / 4
+            </div>
+        </header>
+
+
+        <div class="main-grid">
+            
+            <!-- ZONE TEXTE -->
+            <div class="text-panel" id="main-text">
+                <h2>La tour Eiffel</h2>
+                
+                <p>
+                    La tour Eiffel fait partie de ces choses que l’on connaît souvent sans les connaître vraiment. Un jour ou l’autre, vous l’avez vue à la télévision, dans un livre ou un magazine. [...] À votre tour de faire le tour de la tour.
+                </p>
+
+
+                <p>
+                    (Par. 2) La tour Eiffel n'est pas seulement décorative. On dirait un grand squelette de fer. <mark data-qid="6">Pourtant, elle n’est pas si vide qu’elle en a l’air. Elle abrite toute une vie et chacun de ses étages a ses petites spécialités!</mark>
+                </p>
+
+
+                <p>
+                    (Par. 3) Gustave Eiffel était paraît-il un gros mangeur, un fin gourmet et même un cordon bleu. [...] Il a veillé personnellement à ce que tout soit parfait pour le confort des visiteurs.
+                </p>
+
+
+                <p>
+                    (Par. 4) Pour les ascenseurs, les défis étaient immenses. Ces engins étaient d’invention toute récente et Gustave Eiffel a dû faire preuve d'un génie fou pour les faire monter en biais qui plus est! <mark data-qid="4">Certains visiteurs, par manque de confiance, préféraient gravir les 1710 marches à pied plutôt que d'utiliser ces « engins diaboliques ».</mark>
+                </p>
+
+
+                <p>
+                    (Par. 5) Au premier étage, on trouve un théâtre, une salle de réception et un bureau de poste. [...]
+                </p>
+
+
+                <p>
+                    (Par. 6) Au deuxième étage, il y a également des restaurants. L’altitude creuse l’appétit! On y trouvait autrefois une imprimerie pour le journal Le Figaro. [...] Les acheteurs le gardaient fièrement pour le montrer à leurs amis!
+                </p>
+
+
+                <p>
+                    (Par. 7) Montons maintenant au troisième étage : il faut beaucoup de souffle, car l’escalier est très long, mais <mark data-qid="9">quelle belle vue sur Paris! Ce que l’on ne sait pas toujours c’est qu’il s’y trouve une salle où toutes les émissions radiophoniques et télévisées sont reçues et diffusées</mark>. On y trouve aussi des laboratoires et le petit appartement de Gustave Eiffel.
+                </p>
+
+
+                <p>
+                    (Par. 8) Un paratonnerre a été installé sur la tour dès sa construction. [...] Par la grande chaleur, la tour bouge légèrement : <mark data-qid="10">le soleil dilate la tour et son sommet peut se déplacer de 18 centimètres.</mark>
+                </p>
+
+
+                <p>
+                    (Par. 9) De la tour Eiffel, la vue sur Paris est très belle. Par temps clair, on peut apercevoir les environs de la capitale jusqu’à 80 kilomètres.
+                </p>
+            </div>
+
+
+            <!-- ZONE TRAVAIL -->
+            <div class="workspace-panel">
+                <div class="q-nav-grid">
+                    <button onclick="selectQ(4)" id="nav-4" class="q-nav">Q-4</button>
+                    <button onclick="selectQ(6)" id="nav-6" class="q-nav">Q-6</button>
+                    <button onclick="selectQ(9)" id="nav-9" class="q-nav">Q-9</button>
+                    <button onclick="selectQ(10)" id="nav-10" class="q-nav">Q-10</button>
+                </div>
+
+
+                <div id="workspace" class="card hidden animate__animated animate__fadeIn">
+                    <div class="card-header">
+                        <h3 id="active-q-text" style="margin:0; font-size: 1.125rem;"></h3>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Étape 1 -->
+                        <div id="step-1">
+                            <div class="step-label">
+                                <span class="badge badge-blue">1</span>
+                                <h4 class="step-title">Recherche de la preuve</h4>
+                            </div>
+                            <div class="hint-box">
+                                Scanne le texte pour trouver le passage qui prouve ta réponse et clique dessus.
+                            </div>
+                        </div>
+
+
+                        <!-- Étape 2 -->
+                        <div id="step-2" class="hidden">
+                            <div class="step-label">
+                                <span class="badge badge-orange">2</span>
+                                <h4 class="step-title">Construction de la réponse</h4>
+                            </div>
+                            
+                            <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem;">
+                                Glisse les blocs ci-dessous dans l'ordre pour former une réponse cohérente (Stratégie REP) :
+                            </p>
+                            
+                            <div id="drop-zone" class="drop-zone"></div>
+
+
+                            <div id="blocks-pool" class="blocks-pool" style="margin-top: 1rem;"></div>
+
+
+                            <button id="btn-validate" onclick="checkFinal()" class="btn-validate">Vérifier l'ordre des blocs</button>
+                        </div>
+
+
+                        <!-- Message final -->
+                        <div id="success-msg" class="success-msg hidden animate__animated animate__bounceIn">
+                            <p style="font-size: 1.5rem; margin-bottom: 0.5rem;">Excellent !</p>
+                            <p style="font-weight: normal; font-size: 0.875rem;">Ta structure est parfaite : Réponse complète, Explication logique et Preuve textuelle.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const questions = {
+            4: {
+                q: "Pourquoi plusieurs visiteurs préféraient-ils monter les escaliers ?",
+                blocks: [
+                    { id: 'r', text: "Plusieurs visiteurs préféraient monter les escaliers de la tour car ils n'avaient pas confiance en les ascenseurs." },
+                    { id: 'e', text: "Parce que cette technologie était toute récente et les passagers craignaient que ces engins soient dangereux." },
+                    { id: 'p', text: "Par exemple, le texte mentionne qu'ils gravissaient les 1710 marches plutôt que d'utiliser ces « engins diaboliques »." }
+                ]
+            },
+            6: {
+                q: "Pourquoi dit-on que la tour « n'est pas si vide qu'elle en a l'air » ?",
+                blocks: [
+                    { id: 'r', text: "On dit que la tour n'est pas si vide qu'elle en a l'air parce qu'elle contient de nombreux aménagements intérieurs." },
+                    { id: 'e', text: "Car elle abrite une vie active avec des restaurants, des bureaux et des salles de réception à chaque étage." },
+                    { id: 'p', text: "Par exemple, l'auteur explique qu'elle « abrite toute une vie » et que chaque étage a ses propres « spécialités »." }
+                ]
+            },
+            9: {
+                q: "Irais-tu visiter le 3e étage ? Justifie avec le texte.",
+                blocks: [
+                    { id: 'r', text: "J'irais visiter le troisième étage de la tour Eiffel pour pouvoir admirer le paysage de très haut." },
+                    { id: 'e', text: "Parce que c'est l'endroit idéal pour observer tout Paris et les environs de la capitale." },
+                    { id: 'p', text: "Par exemple, le texte affirme que l'on y a une « quelle belle vue sur Paris » qui s'étend jusqu'à 80 km." }
+                ]
+            },
+            10: {
+                q: "As-tu apprécié ce texte ? Justifie à l'aide du critère « le sujet et les informations ».",
+                blocks: [
+                    { id: 'r', text: "J'ai apprécié la lecture de ce texte car le sujet m'intéresse déjà beaucoup et j'ai toujours voulu visiter la France." },
+                    { id: 'e', text: "Parce que les informations étaient originales et pertinentes, ce qui me permet d'en apprendre plus sur ce monument." },
+                    { id: 'p', text: "Par exemple, on apprend que Gustave Eiffel vivait dans un appartement au 3e étage et que la tour bouge dû à la chaleur." }
+                ]
+            }
+        };
+
+
+        let currentQ = null;
+        let score = 0;
+        let completed = new Set();
+
+
+        function selectQ(id) {
+            currentQ = { ...questions[id], id };
+            
+            document.querySelectorAll('.q-nav').forEach(n => n.classList.remove('active'));
+            document.getElementById(`nav-${id}`).classList.add('active');
+            
+            document.getElementById('workspace').classList.remove('hidden');
+            document.getElementById('active-q-text').innerText = currentQ.q;
+            
+            document.getElementById('step-1').classList.remove('hidden');
+            document.getElementById('step-2').classList.add('hidden');
+            document.getElementById('success-msg').classList.add('hidden');
+            
+            document.querySelectorAll('mark').forEach(m => {
+                m.classList.remove('active-search', 'correct');
+                if (m.dataset.qid == id) {
+                    m.classList.add('active-search');
+                }
+            });
+
+
+            setupBlocks(currentQ.blocks);
+        }
+
+
+        function setupBlocks(blocks) {
+            const pool = document.getElementById('blocks-pool');
+            const dropZone = document.getElementById('drop-zone');
+            pool.innerHTML = '';
+            dropZone.innerHTML = '';
+            
+            [...blocks].sort(() => Math.random() - 0.5).forEach(b => {
+                const el = document.createElement('div');
+                el.className = "draggable-block";
+                el.draggable = true;
+                el.dataset.type = b.id;
+                el.innerText = b.text;
+                
+                el.ondragstart = (e) => {
+                    e.dataTransfer.setData('text/plain', b.id);
+                    el.classList.add('opacity-40');
+                };
+                el.ondragend = () => el.classList.remove('opacity-40');
+                
+                pool.appendChild(el);
+            });
+        }
+
+
+        const dropZone = document.getElementById('drop-zone');
+        dropZone.ondragover = (e) => { 
+            e.preventDefault(); 
+            dropZone.classList.add('over'); 
+        };
+        dropZone.ondragleave = () => dropZone.classList.remove('over');
+        dropZone.ondrop = (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('over');
+            const id = e.dataTransfer.getData('text/plain');
+            const el = document.querySelector(`.draggable-block[data-type="${id}"]`);
+            if (el) dropZone.appendChild(el);
+        };
+
+
+        document.querySelectorAll('mark').forEach(mark => {
+            mark.onclick = () => {
+                if (!currentQ) return;
+                if (mark.dataset.qid == currentQ.id) {
+                    mark.classList.add('correct');
+                    document.getElementById('step-1').classList.add('hidden');
+                    document.getElementById('step-2').classList.remove('hidden');
+                } else {
+                    const originalColor = mark.style.backgroundColor;
+                    mark.style.backgroundColor = 'var(--error-bg)';
+                    setTimeout(() => mark.style.backgroundColor = originalColor, 400);
+                }
+            };
+        });
+
+
+        function checkFinal() {
+            const children = Array.from(dropZone.children);
+            const order = children.map(c => c.dataset.type).join('');
+            
+            if (order === 'rep') {
+                document.getElementById('step-2').classList.add('hidden');
+                document.getElementById('success-msg').classList.remove('hidden');
+                if (!completed.has(currentQ.id)) {
+                    completed.add(currentQ.id);
+                    score++;
+                    document.getElementById('score').innerText = score;
+                    const nav = document.getElementById(`nav-${currentQ.id}`);
+                    nav.style.backgroundColor = "#f0fdf4";
+                    nav.style.borderColor = "#22c55e";
+                    nav.style.color = "#166534";
+                }
+            } else if (children.length < 3) {
+                alert("Il manque des éléments dans ta réponse ! Assure-toi d'utiliser les 3 blocs.");
+            } else {
+                alert("L'ordre n'est pas logique. Relis bien les blocs : \n1. La RÉPONSE (reprend les mots de la question)\n2. L'EXPLICATION (commence par 'Parce que' ou 'Car')\n3. La PREUVE (commence par 'Par exemple')");
+            }
+        }
+    </script>
+</body>
+</html>
